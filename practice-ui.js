@@ -30,7 +30,7 @@
   function render() {
     const el = $("#ltApp"); if (!el) return;
     const course = ls.get("ielts65_course", {});
-    if (!DEMO && !course.code) { el.innerHTML = `<div class="sheet"><h1>Luyện tập Nghe – Đọc</h1><div class="msg">Phần luyện tập dành cho học viên của lớp. Hãy vào <a href="#hoc">Lớp học</a> bằng mã lớp trước.</div></div>`; return; }
+    if (window.IELTS65_LOCKED || (!DEMO && !course.code)) { el.innerHTML = `<div class="sheet"><h1>Luyện tập Nghe – Đọc</h1><div class="msg">Phần luyện tập dành cho học viên của lớp. Hãy vào <a href="#hoc">Lớp học</a> bằng mã lớp trước.</div></div>`; return; }
     st.ex ? exercise(el) : list(el);
   }
 
