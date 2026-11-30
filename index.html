@@ -127,6 +127,7 @@ footer{border-top:1px solid var(--line)}
  <a href="#lotrinh" data-nav="lotrinh">Lộ trình</a>
  <a href="#test" data-nav="test">Test đầu vào</a>
  <a href="#hoc" data-nav="hoc">Lớp học</a>
+ <a href="#luyentap" data-nav="luyentap">Luyện tập</a>
  <a href="#teacher" data-nav="teacher">Giáo viên</a>
 </div></nav>
 
@@ -252,6 +253,9 @@ footer{border-top:1px solid var(--line)}
 <!-- ===== LỚP HỌC ===== -->
 <main id="v-hoc" class="hidden"><section class="band"><div class="wrap" id="hocApp"></div></section></main>
 
+<!-- ===== LUYỆN TẬP ===== -->
+<main id="v-luyentap" class="hidden"><section class="band"><div class="wrap" id="ltApp" translate="no"></div></section></main>
+
 <!-- ===== TEACHER ===== -->
 <main id="v-teacher" class="hidden"><section class="band"><div class="wrap" id="teachApp"></div></section></main>
 
@@ -261,6 +265,8 @@ footer{border-top:1px solid var(--line)}
 <script src="config.js" onerror="void 0"></script>
 <script src="lessons.js"></script>
 <script src="test-data.js"></script>
+<script src="practice.js"></script>
+<script src="practice-ui.js"></script>
 <script>
 {
 /* ================== CẤU HÌNH ==================
@@ -770,7 +776,7 @@ function hocDash() {
   const co = CI.cohort, open = ALL_LESSONS.filter(l => l.w <= co.unlocked_weeks), done = open.filter(l => CS.progress[l.id]).length;
   const pct = open.length ? Math.round(done / open.length * 100) : 0;
   H.innerHTML = `<div class="hoc-head"><div><h1>Xin chào ${esc(CI.student_name)}</h1><p>${esc(co.name)}${co.schedule ? " · " + esc(co.schedule) : ""}</p></div>
-   <div class="row" style="margin:0">${co.meet_link ? `<a class="btn" href="${esc(co.meet_link)}" target="_blank" rel="noopener">Vào lớp trực tuyến</a>` : ""}<button class="btn ghost" id="hOut">Thoát</button></div></div>
+   <div class="row" style="margin:0"><a class="btn" href="#luyentap">Luyện tập Nghe – Đọc</a>${co.meet_link ? `<a class="btn" href="${esc(co.meet_link)}" target="_blank" rel="noopener">Vào lớp trực tuyến</a>` : ""}<button class="btn ghost" id="hOut">Thoát</button></div></div>
   <div class="card" style="margin:18px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Tiến độ: ${done}/${open.length} buổi đã mở</b><span>${pct}%</span></div><div class="meter" style="margin-top:8px"><i style="width:${pct}%"></i></div></div>
   ${LESSONS.map(w => { const lock = w.w > co.unlocked_weeks; return `<section class="wk ${lock ? "locked" : ""}"><h2>Tuần ${w.w} <span class="small">· ${esc(w.topic)} · ${esc(w.phase)}</span></h2>
    ${lock ? `<p class="small">Tuần này sẽ được giáo viên mở theo lịch học.</p>` : w.lessons.map(l => { const [st, col] = lessonStatus(l.id); return `<div class="lrow"><span class="tag">${esc(l.skill)}</span><span class="lt">${esc(l.title)}${l.content ? "" : ` <span class="small">(khung bài)</span>`}</span><span class="small" style="color:${col};font-weight:600">${st}</span><button class="btn ghost" data-lesson="${esc(l.id)}">Vào bài</button></div>`; }).join("")}</section>`; }).join("")}`;
@@ -889,12 +895,13 @@ function planTab() {
 
 /* ================== ĐIỀU HƯỚNG ================== */
 function route() {
-  const h = (location.hash || "#home").slice(1), v = ["home", "lotrinh", "test", "hoc", "teacher"].includes(h) ? h : "home";
+  const h = (location.hash || "#home").slice(1), v = ["home", "lotrinh", "test", "hoc", "luyentap", "teacher"].includes(h) ? h : "home";
   document.querySelectorAll("main").forEach(m => m.classList.toggle("hidden", m.id !== "v-" + v));
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === v));
   if (v === "test") renderTest(); else clearInterval(tick);
   if (v === "teacher") renderTeacher();
   if (v === "hoc") renderHoc();
+  if (v === "luyentap" && window.IELTS65_PRACTICE_UI) window.IELTS65_PRACTICE_UI.render();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
