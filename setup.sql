@@ -196,3 +196,6 @@ create policy i65_hw_upload on storage.objects for insert to anon, authenticated
 with check (bucket_id = 'i65-homework' and exists (select 1 from public.i65_enrollments e where e.code = (storage.foldername(name))[1] and e.active));
 drop policy if exists i65_hw_read on storage.objects;
 create policy i65_hw_read on storage.objects for select to authenticated using (bucket_id = 'i65-homework' and public.i65_is_teacher());
+
+-- Quyền bảng cho người đã đăng nhập (RLS ở trên vẫn chỉ cho giáo viên trong i65_teachers)
+grant select, insert, update, delete on public.i65_access_codes, public.i65_placement_attempts, public.i65_cohorts, public.i65_enrollments, public.i65_lesson_progress, public.i65_submissions to authenticated;
