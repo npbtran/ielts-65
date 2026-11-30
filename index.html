@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>IELTS 5.5 → 6.5+</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -98,6 +99,17 @@ summary{cursor:pointer;font-weight:600}
 .lrow .lt{font-weight:500}
 .model{white-space:pre-wrap;background:var(--card);border:1.5px solid var(--line);border-left:4px solid var(--ac);border-radius:8px;padding:14px 16px;margin:12px 0;font-size:15px}
 @media(max-width:600px){.lrow{grid-template-columns:minmax(0,1fr) auto}.lrow .tag{grid-column:1/-1;justify-self:start}}
+#testApp.secure{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#testApp.secure input,#testApp.secure textarea,#testApp.secure select{-webkit-user-select:text;user-select:text}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:15;background-repeat:repeat}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-weight:600;max-width:90vw;text-align:center}
+.warnc{color:var(--ac);font-weight:700}
+.timerbar .warnc{color:#ffb199}
+.flow{display:grid;max-width:640px}.flow .q{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}.flow .arr{text-align:center;font-size:20px;color:var(--mute);line-height:1.5}
+.gh{margin:14px 0 4px;font-size:17px}
+.mapbox{max-width:640px;margin:10px 0}.mapsvg{width:100%;height:auto;display:block}
+.selrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.selrow select{width:auto;min-width:90px}
+@media print{#v-test{display:none!important}}
 footer{border-top:1px solid var(--line)}
 .hidden{display:none!important}
 @media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.passage{position:static;max-height:none}.hub,.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -235,7 +247,7 @@ footer{border-top:1px solid var(--line)}
 </main>
 
 <!-- ===== TEST ===== -->
-<main id="v-test" class="hidden"><section class="band"><div id="testApp"></div></section></main>
+<main id="v-test" class="hidden"><section class="band"><div id="testApp" translate="no" class="notranslate"></div></section></main>
 
 <!-- ===== LỚP HỌC ===== -->
 <main id="v-hoc" class="hidden"><section class="band"><div class="wrap" id="hocApp"></div></section></main>
@@ -248,6 +260,7 @@ footer{border-top:1px solid var(--line)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js" onerror="void 0"></script>
 <script src="lessons.js"></script>
+<script src="test-data.js"></script>
 <script>
 {
 /* ================== CẤU HÌNH ==================
@@ -268,188 +281,45 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-/* ================== ĐỀ TEST ================== */
-const L = {
-  name: "Listening", min: 20,
-  parts: [
-    { title: "Part 1 – Đăng ký khóa bơi (Questions 1–5)", script: [
-      ["A", "Good morning, Riverside Sports Centre. How can I help you?"],
-      ["B", "Hi. I'd like to sign up for the adult swimming course, please."],
-      ["A", "Of course. Can I take your surname first?"],
-      ["B", "Yes, it's Harlow. That's H, A, R, L, O, W."],
-      ["A", "Thank you, Mr Harlow. Now, the adult course used to run on Tuesday evenings, but that group is full at the moment. We have places in the Thursday group."],
-      ["B", "Thursday is fine for me. What time does it start?"],
-      ["A", "The changing rooms open at six, and the lesson itself starts at half past six. It finishes at half past seven."],
-      ["B", "Great. And how much does it cost?"],
-      ["A", "The standard price is forty-five pounds a month, but as you're a member of the gym, you get a discount, so for you it's thirty-eight pounds."],
-      ["B", "That's good. Do I need to bring anything?"],
-      ["A", "We provide the floats and the towels are available at reception, but you'll need to bring a padlock for the lockers. Some people also bring goggles, but that's up to you."]
-    ]},
-    { title: "Part 2 – Giới thiệu thư viện Northgate (Questions 6–10)", script: [
-      ["A", "Welcome to Northgate Library. Before we start the tour, let me tell you a little about the building. Many visitors assume it was once a railway station, because of the clock tower, but in fact it was a textile factory until 1962."],
-      ["A", "The ground floor has the café and the children's area. Group study rooms are on the first floor. The silent study area used to be on the first floor too, but it has now moved to the top of the building, on the second floor, where it is much quieter."],
-      ["A", "If you want to use a group room, please note that we no longer take bookings by phone. The front desk can only help with same-day changes, so all bookings must be made through our website."],
-      ["A", "As for what's new this year: we had hoped to extend our opening hours, but the budget didn't allow it, and printing still costs ten pence a page. What we did manage to add is a small recording studio, which is popular with students making podcasts."],
-      ["A", "Finally, don't miss the rooftop garden. At lunchtime it gets very crowded, and in the early morning it is usually closed for watering until ten o'clock. I'd recommend going in the late afternoon, when the sun is on the west side."]
-    ]},
-    { title: "Part 4 – Bài giảng: Urban heat islands (Questions 11–15)", script: [
-      ["B", "Today I'm going to talk about urban heat islands. This term describes the way cities become much warmer than the countryside around them. On a summer night, a large city can be up to seven degrees warmer than nearby rural areas."],
-      ["B", "The main cause is the materials we build with. Dark surfaces, especially roads and roofs made of asphalt, absorb heat during the day and release it slowly at night."],
-      ["B", "So what can be done? The first solution is simple: planting trees along streets. Trees provide shade and also cool the air as water evaporates from their leaves."],
-      ["B", "A second solution is to paint roofs white, so that they reflect sunlight instead of absorbing it."],
-      ["B", "Why does this matter? Apart from the health risks, hotter cities lead to higher demand for electricity, because people use more air conditioning, and that creates even more heat."]
-    ]}
-  ],
-  groups: [
-    { part: 0, instr: "Complete the form. Write ONE WORD AND/OR A NUMBER for each answer.", items: [
-      { id: 1, q: "Surname: ____", ans: ["harlow"], tag: "Form completion (chính tả)" },
-      { id: 2, q: "Day of the course: ____", ans: ["thursday"], tag: "Form completion (bẫy thay đổi)" },
-      { id: 3, q: "Lesson starts at: ____ pm", ans: ["6.30", "6:30", "630", "half past six"], tag: "Form completion (số)" },
-      { id: 4, q: "Monthly cost for members: £ ____", ans: ["38", "thirty-eight", "thirty eight"], tag: "Form completion (số)" },
-      { id: 5, q: "Must bring: a ____", ans: ["padlock"], tag: "Form completion (bẫy thay đổi)" }
-    ]},
-    { part: 1, instr: "Choose the correct letter, A, B or C.", items: [
-      { id: 6, q: "The library building was originally", o: ["a railway station", "a factory", "a market hall"], a: 1, tag: "MCQ (nhiễu)" },
-      { id: 7, q: "The silent study area is now on the", o: ["ground floor", "first floor", "second floor"], a: 2, tag: "MCQ (nhiễu)" },
-      { id: 8, q: "Group rooms must be booked", o: ["at the front desk", "online", "by phone"], a: 1, tag: "MCQ (nhiễu)" },
-      { id: 9, q: "What is new at the library this year?", o: ["longer opening hours", "free printing", "a recording studio"], a: 2, tag: "MCQ (nhiễu)" },
-      { id: 10, q: "The speaker recommends visiting the rooftop garden", o: ["in the early morning", "at lunchtime", "in the late afternoon"], a: 2, tag: "MCQ (nhiễu)" }
-    ]},
-    { part: 2, instr: "Complete the notes. Write ONE WORD OR A NUMBER for each answer.", items: [
-      { id: 11, q: "Cities can be up to ____ degrees warmer than rural areas at night.", ans: ["7", "seven"], tag: "Note completion" },
-      { id: 12, q: "Dark surfaces made of ____ absorb heat during the day.", ans: ["asphalt"], tag: "Note completion" },
-      { id: 13, q: "Solution 1: plant ____ along streets.", ans: ["trees", "tree"], tag: "Note completion" },
-      { id: 14, q: "Solution 2: paint roofs ____.", ans: ["white"], tag: "Note completion" },
-      { id: 15, q: "Hotter cities increase demand for ____.", ans: ["electricity"], tag: "Note completion" }
-    ]}
-  ]
-};
-
-const R = {
-  name: "Reading", min: 20,
-  title: "The return of the night train",
-  passage: [
-    ["A", "During the 1990s and 2000s, overnight rail services across Europe were steadily cut back. Budget airlines offered fares that trains could not match, and operators found sleeper services expensive to run. A sleeping carriage carries far fewer passengers than a carriage with ordinary seats, and because a night train makes only one journey per day, the same carriages cannot be reused for other routes. By the end of 2016, the German operator Deutsche Bahn had withdrawn its own sleeper services."],
-    ["B", "Yet the decline was not total. Austria's national railway, ÖBB, took over several of the routes and relaunched them under the Nightjet brand. Rather than trying to offer the cheapest fares, it emphasised comfort and convenience. Its advertising pointed out that a passenger who boards in the evening arrives in another capital city the next morning, saving the cost of a hotel night as well as a day of travel."],
-    ["C", "Growing concern about climate change gave the revival an unexpected boost. In Sweden, the word 'flygskam', or 'flight shame', became popular around 2018 to describe the guilt some travellers felt about flying. The idea spread to other countries, and rail operators began to report rising interest in overnight journeys, particularly among younger travellers and families."],
-    ["D", "Expanding the network, however, has proved difficult. New sleeping carriages are complex to design and can take several years to produce, so operators have often had to rely on old equipment. The fees that operators pay to use the railway, known as track access charges, differ from one country to another, which makes international routes hard to plan. In addition, much track maintenance is carried out at night, so night trains are sometimes diverted onto longer routes and arrive late."],
-    ["E", "Transport analysts argue that night trains compete best on journeys that are too long for a daytime train but short enough to be completed in a single night. On such routes, travellers save both time and money, and the train can carry them directly from one city centre to another, avoiding the trip to and from an airport."],
-    ["F", "The future of the night train remains uncertain. Several governments have offered subsidies, and a number of private start-ups have announced new routes. Whether the revival lasts, though, will probably depend less on enthusiasm than on price: if a sleeper ticket costs several times more than a flight, many travellers will continue to fly."]
-  ],
-  groups: [
-    { instr: "Do the following statements agree with the information in the passage? Choose TRUE, FALSE or NOT GIVEN.", items: [
-      { id: 1, q: "Sleeper services were costly partly because sleeping carriages carry fewer passengers than seated carriages.", o: ["TRUE", "FALSE", "NOT GIVEN"], a: 0, tag: "True/False/Not Given" },
-      { id: 2, q: "Deutsche Bahn sold its sleeping carriages to ÖBB.", o: ["TRUE", "FALSE", "NOT GIVEN"], a: 2, tag: "True/False/Not Given" },
-      { id: 3, q: "Nightjet tried to offer the lowest fares on its routes.", o: ["TRUE", "FALSE", "NOT GIVEN"], a: 1, tag: "True/False/Not Given" },
-      { id: 4, q: "The term 'flight shame' became popular in Sweden.", o: ["TRUE", "FALSE", "NOT GIVEN"], a: 0, tag: "True/False/Not Given" },
-      { id: 5, q: "Most new night-train passengers travel for business.", o: ["TRUE", "FALSE", "NOT GIVEN"], a: 2, tag: "True/False/Not Given" }
-    ]},
-    { instr: "Choose the correct letter, A, B, C or D.", items: [
-      { id: 6, q: "According to paragraph A, sleeper carriages are used inefficiently because they", o: ["travel slowly", "make only one journey per day", "need two drivers", "stop at many stations"], a: 1, tag: "Multiple choice" },
-      { id: 7, q: "What does the writer say about new sleeping carriages?", o: ["They are cheap to build.", "They take a long time to produce.", "They are designed by airlines.", "They are unpopular with passengers."], a: 1, tag: "Multiple choice" },
-      { id: 8, q: "Night trains sometimes take longer routes because", o: ["they avoid city centres", "maintenance work is done at night", "they collect extra passengers", "fees are lower on those lines"], a: 1, tag: "Multiple choice" },
-      { id: 9, q: "What is the writer's overall view in paragraph F?", o: ["Night trains will soon replace flights.", "The revival depends mainly on ticket prices.", "Governments should stop subsidies.", "Night trains are no longer needed."], a: 1, tag: "Multiple choice" }
-    ]},
-    { instr: "Complete the sentences. Choose NO MORE THAN TWO WORDS from the passage for each answer.", items: [
-      { id: 10, q: "Nightjet's advertising said passengers could save the cost of a ____.", ans: ["hotel night"], tag: "Sentence completion" },
-      { id: 11, q: "The fees for using the railway are called track ____.", ans: ["access charges"], tag: "Sentence completion" },
-      { id: 12, q: "Night trains work best on journeys too long for a ____ train.", ans: ["daytime"], tag: "Sentence completion" },
-      { id: 13, q: "Some new routes have been announced by private ____.", ans: ["start-ups", "startups", "start ups"], tag: "Sentence completion" }
-    ]}
-  ]
-};
-
-const V = { name: "Vocabulary for IELTS", min: 12, groups: [{ instr: "Choose the best answer.", items: [
-  { id: 1, q: "The government should ____ measures to reduce air pollution.", o: ["make", "take", "do", "give"], a: 1, tag: "Collocation" },
-  { id: 2, q: "Online learning has a significant ____ on students' independence.", o: ["effect", "affect", "effective", "efficiency"], a: 0, tag: "Word form" },
-  { id: 3, q: "Many young people find it difficult to ____ a balance between work and study.", o: ["strike", "hit", "beat", "make"], a: 0, tag: "Collocation" },
-  { id: 4, q: "The number of cars has risen ____ over the last decade.", o: ["dramatic", "dramatically", "drama", "dramatise"], a: 1, tag: "Word form" },
-  { id: 5, q: "Which word is closest in meaning to 'crucial'?", o: ["essential", "optional", "temporary", "minor"], a: 0, tag: "Paraphrase" },
-  { id: 6, q: "Big cities often suffer from severe traffic ____, which increases commuting time.", o: ["congestion", "crowdedness", "busyness", "fullness"], a: 0, tag: "Topic vocabulary" },
-  { id: 7, q: "After rising for five years, the figure ____ at 20% in 2015.", o: ["levelled off", "set off", "took off", "cut off"], a: 0, tag: "Task 1 language" },
-  { id: 8, q: "Which phrase best paraphrases 'people who live in the countryside'?", o: ["rural residents", "urban dwellers", "commuters", "city inhabitants"], a: 0, tag: "Paraphrase" },
-  { id: 9, q: "Governments should ____ public transport so that fares remain low.", o: ["subsidise", "subscribe", "substitute", "subside"], a: 0, tag: "Topic vocabulary" },
-  { id: 10, q: "Scientists have reached a broad ____ that urgent action is needed.", o: ["consensus", "consent", "census", "concert"], a: 0, tag: "Academic word" },
-  { id: 11, q: "Children who spend too much time on screens may become ____ inactive.", o: ["physically", "physical", "physics", "physician"], a: 0, tag: "Word form" },
-  { id: 12, q: "The main ____ of living in a big city is the high cost of housing.", o: ["drawback", "setback", "feedback", "comeback"], a: 0, tag: "Topic vocabulary" },
-  { id: 13, q: "Reading widely can ____ students' vocabulary.", o: ["enrich", "richen", "rich", "riches"], a: 0, tag: "Collocation" },
-  { id: 14, q: "Which word means 'to make a problem less severe'?", o: ["alleviate", "aggravate", "accelerate", "allocate"], a: 0, tag: "Academic word" },
-  { id: 15, q: "The company plans to ____ 200 new staff next year.", o: ["recruit", "retire", "resign", "dismiss"], a: 0, tag: "Topic vocabulary" },
-  { id: 16, q: "Many traditional crafts are in danger of ____ out.", o: ["dying", "killing", "passing", "falling"], a: 0, tag: "Collocation" },
-  { id: 17, q: "Speaking: 'I'm ____ keen on horror films.' (= I don't like them much)", o: ["not particularly", "very", "extremely", "highly"], a: 0, tag: "Speaking language" },
-  { id: 18, q: "Free healthcare ensures that treatment is ____ to everyone.", o: ["accessible", "accessory", "accessed", "accessing"], a: 0, tag: "Word form" },
-  { id: 19, q: "Which word is the opposite of 'temporary'?", o: ["permanent", "provisional", "brief", "short-lived"], a: 0, tag: "Academic word" },
-  { id: 20, q: "Tourism can ____ local economies but also harm the environment.", o: ["boost", "boast", "beat", "blow"], a: 0, tag: "Topic vocabulary" }
-]}]};
-
-const G = { name: "Grammar in Use", min: 12, groups: [{ instr: "Choose the best answer.", items: [
-  { id: 1, q: "By the time the report was published, prices ____ by 15%.", o: ["had risen", "have risen", "rose", "are rising"], a: 0, tag: "Thì (tenses)" },
-  { id: 2, q: "Since 2015, the number of electric cars ____ steadily.", o: ["has increased", "increased", "is increasing", "had increased"], a: 0, tag: "Thì (tenses)" },
-  { id: 3, q: "If governments invested more in public transport, fewer people ____ cars.", o: ["would drive", "will drive", "drive", "would have driven"], a: 0, tag: "Câu điều kiện" },
-  { id: 4, q: "If I ____ harder at school, I would have got better grades.", o: ["had studied", "studied", "have studied", "would study"], a: 0, tag: "Câu điều kiện" },
-  { id: 5, q: "Students ____ pass the test will receive a certificate.", o: ["who", "which", "whose", "whom"], a: 0, tag: "Mệnh đề quan hệ" },
-  { id: 6, q: "Cities ____ populations are growing rapidly face housing shortages.", o: ["whose", "which", "who", "where"], a: 0, tag: "Mệnh đề quan hệ" },
-  { id: 7, q: "A new bridge ____ in the city centre next year.", o: ["will be built", "will build", "is building", "builds"], a: 0, tag: "Bị động" },
-  { id: 8, q: "It ____ that social media affects young people's sleep.", o: ["is believed", "believes", "is believing", "has believe"], a: 0, tag: "Bị động" },
-  { id: 9, q: "____ unemployment rate in Vietnam fell slightly in 2020.", o: ["The", "A", "An", "(no article)"], a: 0, tag: "Mạo từ" },
-  { id: 10, q: "Technology has changed ____ way people communicate.", o: ["the", "a", "an", "(no article)"], a: 0, tag: "Mạo từ" },
-  { id: 11, q: "Neither the teacher nor the students ____ aware of the change.", o: ["were", "was", "is", "been"], a: 0, tag: "Hòa hợp chủ – vị" },
-  { id: 12, q: "The amount of information available online ____ enormous.", o: ["is", "are", "were", "have"], a: 0, tag: "Hòa hợp chủ – vị" },
-  { id: 13, q: "Living in a city is ____ than living in the countryside.", o: ["more expensive", "expensiver", "most expensive", "as expensive"], a: 0, tag: "So sánh" },
-  { id: 14, q: "The figure for 2020 was nearly ____ that for 2000.", o: ["twice as high as", "twice higher than", "double as high", "two times high as"], a: 0, tag: "So sánh" },
-  { id: 15, q: "____ the high cost, many families still choose private schools.", o: ["Despite", "Although", "However", "Because"], a: 0, tag: "Từ nối" },
-  { id: 16, q: "Online courses are flexible. ____, they require strong self-discipline.", o: ["However", "Although", "Despite", "Whereas"], a: 0, tag: "Từ nối" },
-  { id: 17, q: "Not only ____ the environment, but it also saves money.", o: ["does recycling protect", "recycling protects", "recycling does protect", "protects recycling"], a: 0, tag: "Đảo ngữ" },
-  { id: 18, q: "Find the error: 'Many student (A) believe (B) that homework (C) is useful (D).'", o: ["A – Many student", "B – believe", "C – that homework", "D – is useful"], a: 0, tag: "Tìm lỗi sai" },
-  { id: 19, q: "Find the error: 'Despite of (A) the rain, the festival (B) was attended (C) by thousands (D).'", o: ["A – Despite of", "B – the festival", "C – was attended", "D – by thousands"], a: 0, tag: "Tìm lỗi sai" },
-  { id: 20, q: "I'm looking forward to ____ you next week.", o: ["seeing", "see", "saw", "be seeing"], a: 0, tag: "Dạng động từ" }
-]}]};
-
-const W = { name: "Writing", min: 60,
-  t1: "The chart below shows the percentage of households with internet access in three countries in 2000, 2010 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.",
-  t2: "Some people think universities should focus on providing graduates with skills for the workplace. Others believe the main purpose of a university is to give access to knowledge for its own sake. Discuss both views and give your own opinion. Write at least 250 words.",
-  chart: { years: ["2000", "2010", "2020"], s: [["Country A", [35, 70, 92]], ["Country B", [12, 45, 81]], ["Country C", [5, 20, 64]]] } };
-
-const SP = { name: "Speaking", parts: [
-  { k: "p1", title: "Part 1 (4–5 phút)", qs: ["Do you work or are you a student?", "What do you like most about your hometown?", "How often do you use public transport? Why?"], note: "Trả lời mỗi câu 2–4 câu. Ghi âm liền cả 3 câu." },
-  { k: "p2", title: "Part 2 (1 phút chuẩn bị + 2 phút nói)", qs: ["Describe a skill that took you a long time to learn.", "You should say: what the skill was · when you started learning it · how you learned it · and explain why it took you a long time to learn."], note: "Bấm 'Bắt đầu chuẩn bị', ghi chú trong 1 phút, sau đó ghi âm và nói đến khi hết 2 phút.", prep: 60, talk: 120 },
-  { k: "p3", title: "Part 3 (4–5 phút)", qs: ["Why do some people give up learning new skills?", "Should schools teach practical skills such as cooking and managing money? Why or why not?"], note: "Đưa ra quan điểm, lý do và ví dụ." }
-]};
-
+/* ================== ĐỀ TEST (tải từ test-data.js, đáp án đã mã hóa) ================== */
+const TD = window.IELTS65_TEST || {};
+const { L, R, V, G, W, SP } = TD;
 const SECTIONS = { L, R, W, S: SP, V, G };
 const ORDER = ["L", "R", "W", "S", "V", "G"];
-const DESC = { L: "3 phần, 15 câu · 20 phút · nghe 1 lần", R: "1 bài đọc Academic, 13 câu · 20 phút", W: "Task 1 + Task 2 · 60 phút", S: "Part 1–3 · ghi âm · khoảng 12 phút", V: "20 câu từ vựng phục vụ thi · 12 phút", G: "20 câu Grammar in Use · 12 phút" };
+const DESC = { L: "4 phần, 40 câu · 40 phút · nghe 1 lần", R: "1 bài đọc Academic, 13 câu · 20 phút", W: "Task 1 + Task 2 · 60 phút", S: "Part 1–3 · ghi âm · khoảng 12 phút", V: "20 câu từ vựng phục vụ thi · 12 phút", G: "20 câu Grammar in Use · 12 phút" };
 
 /* ================== TRẠNG THÁI ================== */
 const KEY = "ielts65_attempt";
-const blank = () => ({ code: "", student: {}, answers: { L: {}, R: {}, V: {}, G: {} }, writing: { t1: "", t2: "" }, done: {}, ends: {}, played: {}, current: null, result: null, id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) });
+const blank = () => ({ code: "", student: {}, answers: { L: {}, R: {}, V: {}, G: {} }, writing: { t1: "", t2: "" }, done: {}, ends: {}, played: {}, current: null, result: null, integ: { leave: 0, copy: 0, paste: 0, fs: 0, log: [] }, id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) });
 let S = Object.assign(blank(), ls.get(KEY, {}));
 const save = () => ls.set(KEY, S);
 const REC = {}; // bản ghi âm: {p1: Blob}
 let tick = null;
 
 /* ================== CHẤM ĐIỂM ================== */
-const norm = s => String(s || "").toLowerCase().replace(/£|pm|\.$/g, "").replace(/\s+/g, " ").trim();
+const norm = s => String(s ?? "").toLowerCase().replace(/£/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "").replace(/\s*pm$/, "").trim();
+async function sha(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16); }
 const allItems = sec => sec.groups.flatMap(g => g.items);
-const correct = (it, v) => it.o ? Number(v) === it.a : (it.ans || []).some(a => norm(a) === norm(v));
+async function correct(k, it, v) { if (v == null || String(v).trim() === "") return false; const val = it.o || it.sel ? String(v) : norm(v); return (it.h || []).includes(await sha(`${TD.salt}|${k}|${it.id}|${val}`)); }
 const LT = [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [0, 2]];
 const RT = [[39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [0, 2]];
 const band = (c, t, tab) => { const x = Math.round(c / t * 40); return tab.find(r => x >= r[0])[1]; };
 const roundIelts = a => { const f = Math.floor(a), d = a - f; return d < .25 ? f : d < .75 ? f + .5 : f + 1; };
 const level = p => p >= 85 ? "Sẵn sàng cho 6.5+" : p >= 65 ? "Tương đương 6.0" : p >= 45 ? "Tương đương 5.5" : "Cần củng cố nền";
-function scoreSec(k) {
+async function scoreSec(k) {
   const sec = SECTIONS[k], a = S.answers[k] || {}; let c = 0; const tags = {};
   const its = allItems(sec);
-  its.forEach(it => { const ok = correct(it, a[it.id]); if (ok) c++; const t = tags[it.tag] || (tags[it.tag] = { c: 0, t: 0 }); t.t++; if (ok) t.c++; });
+  for (const it of its) { const ok = await correct(k, it, a[it.id]); if (ok) c++; const t = tags[it.tag] || (tags[it.tag] = { c: 0, t: 0 }); t.t++; if (ok) t.c++; }
   return { c, t: its.length, pct: Math.round(c / its.length * 100), tags };
 }
-function computeResult() {
-  const r = { L: scoreSec("L"), R: scoreSec("R"), V: scoreSec("V"), G: scoreSec("G") };
+async function computeResult() {
+  const r = { L: await scoreSec("L"), R: await scoreSec("R"), V: await scoreSec("V"), G: await scoreSec("G") };
   r.L.band = band(r.L.c, r.L.t, LT); r.R.band = band(r.R.c, r.R.t, RT);
   const vg = (r.V.pct + r.G.pct) / 2;
   let base = (r.L.band + r.R.band) / 2; if (vg < 50) base -= .5;
   r.track = base >= 6.5 ? "Lộ trình tăng tốc 8 tuần" : base >= 5.5 ? "Lộ trình chuẩn 10 tuần" : "Lộ trình mở rộng 12 tuần (thêm 2 tuần nền tảng)";
   r.wc = { t1: wc(S.writing.t1), t2: wc(S.writing.t2) };
+  r.integrity = S.integ;
   return r;
 }
 const wc = t => (String(t || "").trim().match(/\S+/g) || []).length;
@@ -471,10 +341,11 @@ async function checkCode(code) {
 const app = () => $("#testApp");
 function renderTest() {
   clearInterval(tick);
+  app().classList.toggle("secure", !!S.current);
   if (!S.code) return gate();
   if (!S.student.name) return infoForm();
   if (S.result) return result();
-  if (S.current) return section(S.current);
+  if (S.current) { section(S.current); app().insertAdjacentHTML("beforeend", watermark()); return; }
   hub();
 }
 
@@ -502,6 +373,7 @@ function infoForm() {
    <label for="tg">Band mục tiêu</label><select id="tg"><option>6.5</option><option>7.0</option><option>7.5+</option></select>
    <label for="dt">Dự kiến ngày thi</label><input id="dt" type="month">
    <div class="msg"><b>Lưu ý trước khi làm:</b> mỗi phần có đồng hồ riêng, hết giờ bài tự nộp. Listening chỉ nghe 1 lần. Hãy dùng tai nghe và làm ở nơi yên tĩnh. Bạn có thể làm các phần theo thứ tự tùy ý, nhưng đã bắt đầu thì nên làm liền.</div>
+   <div class="msg"><b>Quy định phòng thi trực tuyến:</b><ul style="margin:6px 0 0;padding-left:1.2em"><li>Mỗi phần mở ở chế độ toàn màn hình. Không sao chép, dán, in hoặc dịch nội dung bài thi.</li><li>Mỗi lần bạn chuyển sang tab hoặc ứng dụng khác, thoát toàn màn hình, hoặc cố sao chép, dán, hệ thống đều ghi lại và gửi cho giáo viên cùng bài làm.</li><li>Không dùng từ điển, công cụ dịch hay AI. Kết quả chỉ có ích để xếp lớp khi phản ánh đúng trình độ của bạn.</li></ul></div>
    <div class="row"><button class="btn" type="submit">Vào phòng thi</button></div></form></div>`;
   $("#fInfo").onsubmit = e => { e.preventDefault(); S.student = { name: $("#nm").value.trim(), email: $("#em").value.trim(), phone: $("#ph").value.trim(), target: $("#tg").value, date: $("#dt").value }; save(); renderTest(); };
 }
@@ -520,19 +392,21 @@ function hub() {
 }
 
 function startSection(k) {
+  goFull();
   if (!S.ends[k] && SECTIONS[k].min) S.ends[k] = Date.now() + SECTIONS[k].min * 60000;
   S.current = k; save(); renderTest(); window.scrollTo(0, 0);
 }
 function finishSection(k) {
   if (k === "L" && window.speechSynthesis) speechSynthesis.cancel();
+  exitFull();
   S.done[k] = true; S.current = null; save(); renderTest(); window.scrollTo(0, 0);
 }
 function timerBar(k) {
-  return `<div class="timerbar"><b>${esc(SECTIONS[k].name)}</b>${S.ends[k] ? `<span class="t" id="clock">--:--</span>` : `<span class="t"></span>`}
+  return `<div class="timerbar"><b>${esc(SECTIONS[k].name)}</b>${S.ends[k] ? `<span class="t" id="clock">--:--</span>` : `<span class="t"></span>`}<span id="leaveN" class="warnc">${integText()}</span>
   <button class="btn ghost" style="border-color:currentColor;color:inherit" id="btnBack">Về danh sách</button><button class="btn warn" id="btnDone">Nộp phần này</button></div>`;
 }
 function bindTimer(k) {
-  $("#btnBack").onclick = () => { S.current = null; save(); renderTest(); };
+  $("#btnBack").onclick = () => { S.current = null; save(); exitFull(); renderTest(); };
   $("#btnDone").onclick = () => { if (confirmBox("Nộp phần " + SECTIONS[k].name + "? Sau khi nộp không sửa được.")) finishSection(k); };
   if (!S.ends[k]) return;
   const up = () => { const left = Math.max(0, S.ends[k] - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60, el = $("#clock");
@@ -548,6 +422,7 @@ function confirmBox(msg) { // nút xác nhận 2 lần (không dùng confirm())
 
 function itemHtml(k, it) {
   const v = (S.answers[k] || {})[it.id];
+  if (it.sel) return `<div class="q"><span class="qn">${it.id}</span><div class="selrow"><span>${esc(it.q)}</span><select name="${k}-${it.id}" aria-label="Câu ${it.id}"><option value="">–</option>${[...it.sel].map(x => `<option ${v === x ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>`;
   if (it.o) return `<div class="q"><span class="qn">${it.id}</span><div>${esc(it.q)}<div class="opts">${it.o.map((o, i) => `<label class="opt"><input type="radio" name="${k}-${it.id}" value="${i}" ${String(v) === String(i) ? "checked" : ""}><span>${it.o.length > 3 || k !== "R" ? String.fromCharCode(65 + i) + ". " : ""}${esc(o)}</span></label>`).join("")}</div></div></div>`;
   const parts = esc(it.q).split("____");
   return `<div class="q"><span class="qn">${it.id}</span><div>${parts[0]}<input class="gap" name="${k}-${it.id}" value="${esc(v || "")}" autocomplete="off" aria-label="Câu ${it.id}">${parts[1] || ""}</div></div>`;
@@ -570,17 +445,22 @@ function section(k) {
   bindTimer(k); bindAnswers(k); $("#btnDone2").onclick = () => $("#btnDone").click();
 }
 
+function groupHtml(k, g) {
+  const items = g.items.map(it => itemHtml(k, it));
+  return `<div class="instr">${esc(g.instr)}</div>${g.heading ? `<h4 class="gh">${esc(g.heading)}</h4>` : ""}${g.map ? `<div class="mapbox">${TD.MAP}</div>` : ""}${g.flow ? `<div class="flow">${items.join('<div class="arr">↓</div>')}</div>` : items.join("")}`;
+}
 function listening() {
   app().innerHTML = `<div class="sheet">${timerBar("L")}
-  <div class="msg">Mỗi phần chỉ được nghe <b>một lần</b>. Đọc trước câu hỏi rồi bấm Nghe. ${CONFIG.LISTENING_AUDIO.some(Boolean) ? "" : "Âm thanh do giọng đọc của trình duyệt tạo ra (nên dùng Chrome hoặc Safari)."}</div>
-  ${L.parts.map((p, i) => `<h3 style="margin-top:26px">${esc(p.title)}</h3><div class="play">
+  <div class="msg">Bài thi có 4 phần, 40 câu. Mỗi phần chỉ được nghe <b>một lần</b>. Trước khi bấm Nghe, hãy dành khoảng 30 giây đọc câu hỏi của phần đó. ${CONFIG.LISTENING_AUDIO.some(Boolean) ? "" : "Âm thanh do giọng đọc của trình duyệt tạo ra (nên dùng Chrome hoặc Safari, đeo tai nghe)."}</div>
+  ${L.parts.map((p, i) => `<h3 style="margin-top:30px">${esc(p.title)}</h3><div class="play">
     ${CONFIG.LISTENING_AUDIO[i] ? `<audio id="au${i}" src="${esc(CONFIG.LISTENING_AUDIO[i])}" preload="auto"></audio>` : ""}
-    <button class="btn" data-play="${i}" ${S.played[i] ? "disabled" : ""}>${S.played[i] ? "Đã nghe" : "▶ Nghe phần này"}</button><span class="small" id="ps${i}"></span></div>
-    <div class="instr">${esc(L.groups[i].instr)}</div>${L.groups[i].items.map(it => itemHtml("L", it)).join("")}`).join("")}
+    <button class="btn" data-play="${i}" ${S.played[i] ? "disabled" : ""}>${S.played[i] ? "Đã nghe" : "▶ Nghe phần " + (i + 1)}</button><span class="small" id="ps${i}"></span></div>
+    ${L.groups.filter(g => g.part === i).map(g => groupHtml("L", g)).join("")}`).join("")}
   <div class="row"><button class="btn warn" id="btnDone2">Nộp phần này</button></div></div>`;
   bindTimer("L"); bindAnswers("L"); $("#btnDone2").onclick = () => $("#btnDone").click();
   app().querySelectorAll("[data-play]").forEach(b => b.onclick = () => playPart(Number(b.dataset.play), b));
 }
+const decodeScript = s => JSON.parse([...s].reverse().join(""));
 function playPart(i, b) {
   S.played[i] = true; save(); b.disabled = true; b.textContent = "Đang phát…";
   const st = $("#ps" + i), end = () => { b.textContent = "Đã nghe"; st.textContent = ""; };
@@ -591,7 +471,7 @@ function playPart(i, b) {
   const vs = speechSynthesis.getVoices().filter(v => /^en[-_](GB|AU|US|IE)/i.test(v.lang));
   const gb = vs.filter(v => /GB/i.test(v.lang)); const pool = gb.length > 1 ? gb : vs;
   const va = pool[0], vb = pool[1] || pool[0];
-  const lines = L.parts[i].script;
+  const lines = decodeScript(L.parts[i].s);
   lines.forEach(([who, text], n) => {
     const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = .92;
     if (who === "A") { if (va) u.voice = va; u.pitch = 1.15; } else { if (vb) u.voice = vb; u.pitch = .85; }
@@ -666,7 +546,7 @@ async function submitAll() {
   const m = $("#subMsg"), need = ["L", "R", "V", "G"].filter(k => !S.done[k]);
   if (need.length) { m.innerHTML = `<div class="msg err">Cần hoàn thành: ${need.map(k => esc(SECTIONS[k].name)).join(", ")}.</div>`; return; }
   const btn = $("#btnSubmit"); btn.disabled = true; btn.textContent = "Đang nộp…";
-  const r = computeResult(); const paths = [];
+  const r = await computeResult(); const paths = [];
   try {
     if (!DEMO) {
       for (const k of Object.keys(REC)) { const ext = (REC[k].type.split("/")[1] || "webm").split(";")[0]; const p = `${S.code}/${S.id}/${k}.${ext}`;
@@ -699,6 +579,51 @@ function result() {
   ${["L", "R", "V", "G"].map(k => `<details ${k === "L" ? "open" : ""}><summary>${esc(SECTIONS[k].name)}</summary><table><tbody>${tagRows(r[k])}</tbody></table></details>`).join("")}
   <p class="small">Thanh màu cam: dạng bài đúng dưới 60%, cần ưu tiên trong lộ trình. Band Listening/Reading quy đổi từ bài rút gọn nên chỉ mang tính tham khảo.</p>
   <div class="row"><a class="btn" href="#lotrinh">Xem lộ trình</a></div></div>`;
+}
+
+/* ================== CHỐNG GIAN LẬN ================== */
+const inTest = () => location.hash === "#test" && !!S.current;
+const isField = el => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+let lastLeave = 0, toastT = null;
+function toast(msg) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500); }
+function integText() { const g = S.integ || {}; const n = (g.leave || 0) + (g.fs || 0); return n ? `⚠ Đã rời trang ${n} lần` : ""; }
+function logEv(type) {
+  if (!inTest()) return;
+  S.integ = S.integ || { leave: 0, copy: 0, paste: 0, fs: 0, log: [] };
+  S.integ[type] = (S.integ[type] || 0) + 1; S.integ.log.push([new Date().toISOString(), S.current, type]); if (S.integ.log.length > 200) S.integ.log.shift(); save();
+  const w = $("#leaveN"); if (w) w.textContent = integText();
+}
+function leave(src) {
+  if (!inTest() || (src === "blur" && S.current === "S")) return; // mở hộp chọn file/micro ở Speaking cũng làm mất focus
+  const now = Date.now(); if (now - lastLeave < 1500) return; lastLeave = now;
+  logEv("leave"); toast("Bạn vừa rời khỏi trang thi. Hệ thống đã ghi nhận và báo cho giáo viên.");
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) leave("hidden"); });
+window.addEventListener("blur", () => leave("blur"));
+["copy", "cut"].forEach(ev => document.addEventListener(ev, e => { if (!inTest()) return; e.preventDefault(); logEv("copy"); toast("Không được sao chép nội dung bài thi."); }));
+document.addEventListener("paste", e => { if (!inTest()) return; e.preventDefault(); logEv("paste"); toast("Không được dán nội dung vào bài thi."); });
+["contextmenu", "dragstart", "drop"].forEach(ev => document.addEventListener(ev, e => { if (inTest()) e.preventDefault(); }));
+document.addEventListener("selectstart", e => { if (inTest() && !isField(e.target)) e.preventDefault(); });
+document.addEventListener("keydown", e => {
+  if (!inTest()) return;
+  const k = (e.key || "").toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  const block = (mod && ["c", "x", "p", "s", "u", "f", "g"].includes(k)) || (mod && k === "a" && !isField(e.target)) || (mod && e.shiftKey && ["i", "j", "c"].includes(k)) || k === "f12";
+  if (block) { e.preventDefault(); if (k === "c" || k === "x") { logEv("copy"); toast("Không được sao chép nội dung bài thi."); } }
+});
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && inTest()) { logEv("fs"); toast("Bạn đã thoát chế độ toàn màn hình. Hệ thống đã ghi nhận."); } });
+function goFull() { const d = document.documentElement; try { const p = (d.requestFullscreen || d.webkitRequestFullscreen)?.call(d); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+function exitFull() { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} }
+function watermark() {
+  const t = `${S.student.name || ""} · ${S.code}`.replace(/[&<>"']/g, "");
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='340' height='200'><text x='20' y='110' transform='rotate(-24 170 100)' font-family='sans-serif' font-size='17' fill='#8a8fa3' fill-opacity='0.16'>${t}</text></svg>`;
+  return `<div class="wm" aria-hidden="true" style="background-image:url(&quot;data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}&quot;)"></div>`;
+}
+function integHtml(g) {
+  if (!g) return "";
+  const bad = (g.leave || 0) + (g.fs || 0) + (g.copy || 0) + (g.paste || 0);
+  const nm = { L: "Listening", R: "Reading", W: "Writing", S: "Speaking", V: "Vocabulary", G: "Grammar" }, tp = { leave: "rời trang", fs: "thoát toàn màn hình", copy: "sao chép", paste: "dán" };
+  return `<h3 style="margin-top:16px">Tính trung thực ${bad ? '<span class="warnc">⚠</span>' : "✓"}</h3><p>Rời trang: <b>${g.leave || 0}</b> · Thoát toàn màn hình: <b>${g.fs || 0}</b> · Sao chép bị chặn: <b>${g.copy || 0}</b> · Dán bị chặn: <b>${g.paste || 0}</b></p>
+   ${(g.log || []).length ? `<details><summary>Nhật ký (${g.log.length})</summary><ul>${g.log.map(([t, s, ty]) => `<li>${esc(new Date(t).toLocaleTimeString("vi-VN"))} · ${esc(nm[s] || s)} · ${esc(tp[ty] || ty)}</li>`).join("")}</ul></details>` : ""}`;
 }
 
 /* ================== TRANG GIÁO VIÊN ================== */
@@ -748,11 +673,12 @@ async function resTab() {
   if (!list.length) { b.innerHTML = `<p>Chưa có bài nộp.</p>`; return; }
   b.innerHTML = list.map((a, i) => { const r = a.auto_scores || {}, t = a.teacher_scores || {}; const st = a.student || {};
     const fin = t.W && t.S ? roundIelts((r.L.band + r.R.band + +t.W + +t.S) / 4) : null;
-    return `<details data-i="${i}"><summary>${esc(st.name)} · ${esc(a.code)} · L ${r.L?.band} · R ${r.R?.band} · V ${r.V?.pct}% · G ${r.G?.pct}% ${fin ? `· <b>Tổng ${fin}</b>` : "· chưa chấm W/S"}</summary>
+    return `<details data-i="${i}"><summary>${esc(st.name)} · ${esc(a.code)} · L ${r.L?.band} · R ${r.R?.band} · V ${r.V?.pct}% · G ${r.G?.pct}% ${fin ? `· <b>Tổng ${fin}</b>` : "· chưa chấm W/S"}${r.integrity && (r.integrity.leave || r.integrity.fs || r.integrity.copy || r.integrity.paste) ? ' · <span class="warnc">⚠ cần xem tính trung thực</span>' : ""}</summary>
      <p class="small">${esc(st.email || "")} ${esc(st.phone || "")} · mục tiêu ${esc(st.target || "")} · thi dự kiến ${esc(st.date || "")} · nộp ${esc(new Date(a.submitted_at).toLocaleString("vi-VN"))}</p>
      <p>Đề xuất tự động: <b>${esc(r.track || "")}</b></p>
      <div class="grid2"><div><h3>Task 1 (${r.wc?.t1 || 0} từ)</h3><div class="card" style="white-space:pre-wrap;max-height:320px;overflow:auto">${esc(a.writing?.t1 || "—")}</div></div>
      <div><h3>Task 2 (${r.wc?.t2 || 0} từ)</h3><div class="card" style="white-space:pre-wrap;max-height:320px;overflow:auto">${esc(a.writing?.t2 || "—")}</div></div></div>
+     ${integHtml(r.integrity)}
      <h3 style="margin-top:16px">Speaking</h3><div class="aud">Đang tải ghi âm…</div>
      <h3 style="margin-top:16px">Dạng bài yếu (dưới 60%)</h3><p>${["L", "R", "V", "G"].flatMap(k => Object.entries(r[k]?.tags || {}).filter(([, v]) => v.c / v.t < .6).map(([tg]) => `<span class="tag" style="margin:2px">${esc(SECTIONS[k].name)}: ${esc(tg)}</span>`)).join(" ") || "Không có"}</p>
      <form class="card gradeF"><div class="grid3"><div><label>Band Writing</label><input name="W" type="number" step=".5" min="0" max="9" value="${esc(t.W || "")}"></div><div><label>Band Speaking</label><input name="S" type="number" step=".5" min="0" max="9" value="${esc(t.S || "")}"></div><div><label>Lộ trình xếp</label><select name="track">${["Lộ trình tăng tốc 8 tuần", "Lộ trình chuẩn 10 tuần", "Lộ trình mở rộng 12 tuần (thêm 2 tuần nền tảng)"].map(x => `<option ${x === (t.track || r.track) ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
