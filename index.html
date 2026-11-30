@@ -282,6 +282,10 @@ const CONFIG = Object.assign({
 let sb = null;
 try { if (CONFIG.SUPABASE_URL && window.supabase) sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY); } catch (e) { sb = null; }
 const DEMO = !sb;
+/* Chưa kết nối Supabase mà đang chạy trên web công khai: khóa mọi khu vực cần mã (chế độ thử chỉ chạy trên máy giáo viên). */
+const LOCKED = DEMO && !/^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
+window.IELTS65_LOCKED = LOCKED;
+function lockedHtml() { return `<div class="sheet"><h1>Khu vực chưa mở</h1><div class="msg">Hệ thống mã của khóa học đang được thiết lập. Vui lòng liên hệ giáo viên để được hướng dẫn. ${esc(CONFIG.CONTACT)}.</div></div>`; }
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -347,6 +351,7 @@ async function checkCode(code) {
 const app = () => $("#testApp");
 function renderTest() {
   clearInterval(tick);
+  if (LOCKED) { app().innerHTML = lockedHtml(); return; }
   app().classList.toggle("secure", !!S.current);
   if (!S.code) return gate();
   if (!S.student.name) return infoForm();
@@ -639,6 +644,7 @@ const T = $("#teachApp");
 const genCode = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s = "IE-"; const r = crypto.getRandomValues(new Uint32Array(6)); r.forEach(n => s += a[n % a.length]); return s; };
 let tab = "class";
 async function renderTeacher() {
+  if (LOCKED) { T.innerHTML = lockedHtml(); return; }
   if (!DEMO) { const { data } = await sb.auth.getSession(); if (!data.session) return login(); }
   T.innerHTML = `<h1>Trang giáo viên</h1>${DEMO ? `<div class="msg">Chế độ thử: mã và bài làm chỉ lưu trên trình duyệt này. Kết nối Supabase để dùng thật (xem README).</div>` : `<p class="small"><a href="#teacher" id="out">Đăng xuất</a></p>`}
   <div class="row">${[["class", "Lớp học & mã lớp"], ["hw", "Chấm bài tập"], ["plan", "Giáo án"], ["codes", "Mã test đầu vào"], ["res", "Chấm test đầu vào"]].map(([k, n]) => `<button class="btn ${tab === k ? "" : "ghost"}" data-tab="${k}">${n}</button>`).join("")}</div><div id="tbody" style="margin-top:20px"></div>`;
@@ -749,6 +755,7 @@ const API = {
 };
 
 async function renderHoc() {
+  if (LOCKED) { H.innerHTML = lockedHtml(); return; }
   if (!C.code) return hocGate();
   try { CI = await API.login(C.code); } catch (e) { H.innerHTML = `<div class="msg err">Không kết nối được máy chủ. Vui lòng tải lại trang.</div>`; return; }
   if (!CI.valid) { C.code = ""; saveC(); return hocGate("Mã lớp không còn hiệu lực. Liên hệ giáo viên."); }
