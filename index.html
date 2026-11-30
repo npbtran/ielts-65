@@ -342,7 +342,7 @@ async function checkCode(code) {
     const c = ls.get("ielts65_codes", []).find(x => x.code === code);
     return c && !c.used_at ? { valid: true, student_name: c.student_name } : { valid: false };
   }
-  const { data, error } = await sb.rpc("check_code", { p_code: code });
+  const { data, error } = await sb.rpc("i65_check_code", { p_code: code });
   if (error) throw error;
   return data || { valid: false };
 }
@@ -561,8 +561,8 @@ async function submitAll() {
   try {
     if (!DEMO) {
       for (const k of Object.keys(REC)) { const ext = (REC[k].type.split("/")[1] || "webm").split(";")[0]; const p = `${S.code}/${S.id}/${k}.${ext}`;
-        const { error } = await sb.storage.from("speaking").upload(p, REC[k]); if (!error || /exist|duplicate/i.test(error.message)) paths.push(p); }
-      const { error } = await sb.rpc("submit_attempt", { p_id: S.id, p_code: S.code, p_student: S.student, p_answers: S.answers, p_auto: r, p_writing: S.writing, p_speaking: paths });
+        const { error } = await sb.storage.from("i65-speaking").upload(p, REC[k]); if (!error || /exist|duplicate/i.test(error.message)) paths.push(p); }
+      const { error } = await sb.rpc("i65_submit_attempt", { p_id: S.id, p_code: S.code, p_student: S.student, p_answers: S.answers, p_auto: r, p_writing: S.writing, p_speaking: paths });
       if (error) throw error;
     } else {
       const audio = {}; for (const k of Object.keys(REC)) audio[k] = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(REC[k]); });
@@ -656,7 +656,7 @@ function login(msg) {
   T.innerHTML = `<div class="sheet"><h1>Đăng nhập giáo viên</h1><form id="fl" class="card"><label for="le">Email</label><input id="le" type="email" required><label for="lp">Mật khẩu</label><input id="lp" type="password" required>${msg ? `<div class="msg err">${esc(msg)}</div>` : ""}<div class="row"><button class="btn">Đăng nhập</button></div></form></div>`;
   $("#fl").onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: $("#le").value, password: $("#lp").value }); error ? login("Sai email hoặc mật khẩu.") : renderTeacher(); };
 }
-async function loadCodes() { if (DEMO) return ls.get("ielts65_codes", []); const { data } = await sb.from("access_codes").select("*").order("created_at", { ascending: false }).limit(200); return data || []; }
+async function loadCodes() { if (DEMO) return ls.get("ielts65_codes", []); const { data } = await sb.from("i65_access_codes").select("*").order("created_at", { ascending: false }).limit(200); return data || []; }
 async function codesTab() {
   const b = $("#tbody"), list = await loadCodes();
   b.innerHTML = `<form id="fg" class="card"><h3>Tạo mã mới</h3><div class="grid3">
@@ -670,17 +670,17 @@ async function codesTab() {
     e.preventDefault(); const n = Math.min(30, Math.max(1, +$("#gq").value || 1)), days = +$("#gd").value || 14;
     const rows = Array.from({ length: n }, () => ({ code: genCode(), student_name: $("#gn").value.trim() || null, expires_at: new Date(Date.now() + days * 864e5).toISOString(), created_at: new Date().toISOString() }));
     if (DEMO) ls.set("ielts65_codes", rows.concat(ls.get("ielts65_codes", [])));
-    else { const { error } = await sb.from("access_codes").insert(rows.map(({ created_at, ...r }) => r)); if (error) { $("#newc").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; } }
+    else { const { error } = await sb.from("i65_access_codes").insert(rows.map(({ created_at, ...r }) => r)); if (error) { $("#newc").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; } }
     await codesTab();
     const txt = rows.map(r => r.code).join("\n");
     $("#newc").innerHTML = `<div class="msg">Đã tạo: <b>${esc(rows.map(r => r.code).join(", "))}</b> <button type="button" class="btn ghost" id="cp">Sao chép</button></div>`;
     $("#cp").onclick = () => navigator.clipboard.writeText(txt).then(() => $("#cp").textContent = "Đã chép", () => $("#cp").textContent = "Hãy chép thủ công");
   };
 }
-async function loadRes() { if (DEMO) return ls.get("ielts65_results", []); const { data } = await sb.from("placement_attempts").select("*").order("submitted_at", { ascending: false }).limit(100); return data || []; }
+async function loadRes() { if (DEMO) return ls.get("ielts65_results", []); const { data } = await sb.from("i65_placement_attempts").select("*").order("submitted_at", { ascending: false }).limit(100); return data || []; }
 async function audioUrls(a) {
   if (DEMO) return a.audio || {};
-  const out = {}; for (const p of a.speaking_paths || []) { const { data } = await sb.storage.from("speaking").createSignedUrl(p, 3600); if (data) out[p.split("/").pop().split(".")[0]] = data.signedUrl; } return out;
+  const out = {}; for (const p of a.speaking_paths || []) { const { data } = await sb.storage.from("i65-speaking").createSignedUrl(p, 3600); if (data) out[p.split("/").pop().split(".")[0]] = data.signedUrl; } return out;
 }
 async function resTab() {
   const b = $("#tbody"), list = await loadRes();
@@ -705,7 +705,7 @@ async function resTab() {
     e.preventDefault(); const i = +f.closest("details").dataset.i, a = list[i], fd = new FormData(f);
     const ts = { W: fd.get("W"), S: fd.get("S"), track: fd.get("track"), note: fd.get("note") };
     if (DEMO) { const all = ls.get("ielts65_results", []); all[i].teacher_scores = ts; ls.set("ielts65_results", all); }
-    else { const { error } = await sb.from("placement_attempts").update({ teacher_scores: ts, graded_at: new Date().toISOString() }).eq("id", a.id); if (error) { f.querySelector(".sv").textContent = error.message; return; } }
+    else { const { error } = await sb.from("i65_placement_attempts").update({ teacher_scores: ts, graded_at: new Date().toISOString() }).eq("id", a.id); if (error) { f.querySelector(".sv").textContent = error.message; return; } }
     f.querySelector(".sv").textContent = "Đã lưu";
   });
 }
@@ -729,17 +729,17 @@ const API = {
       if (!e) return { valid: false };
       return { valid: true, student_name: e.student_name, cohort: ls.get("ielts65_cohorts", []).find(c => c.id === e.cohort_id) || DEMO_COHORT };
     }
-    const { data, error } = await sb.rpc("course_login", { p_code: code }); if (error) throw error; return data || { valid: false };
+    const { data, error } = await sb.rpc("i65_course_login", { p_code: code }); if (error) throw error; return data || { valid: false };
   },
   async state(code) {
     if (DEMO) return { progress: (ls.get("ielts65_progress", {})[code]) || {}, subs: ls.get("ielts65_subs", []).filter(s => s.code === code) };
-    const { data, error } = await sb.rpc("course_state", { p_code: code }); if (error) throw error;
+    const { data, error } = await sb.rpc("i65_course_state", { p_code: code }); if (error) throw error;
     const progress = {}; (data.progress || []).forEach(p => progress[p.lesson_id] = p);
     return { progress, subs: data.subs || [] };
   },
   async mark(code, id, score) {
     if (DEMO) { const all = ls.get("ielts65_progress", {}); const m = all[code] || (all[code] = {}); m[id] = { lesson_id: id, done_at: m[id]?.done_at || new Date().toISOString(), practice_score: score ?? m[id]?.practice_score ?? null }; ls.set("ielts65_progress", all); return; }
-    const { error } = await sb.rpc("mark_lesson", { p_code: code, p_lesson: id, p_score: score ?? null }); if (error) throw error;
+    const { error } = await sb.rpc("i65_mark_lesson", { p_code: code, p_lesson: id, p_score: score ?? null }); if (error) throw error;
   },
   async submit(code, id, kind, text, blob) {
     if (DEMO) {
@@ -749,8 +749,8 @@ const API = {
     }
     let path = null;
     if (blob) { const ext = ((blob.type || "audio/webm").split("/")[1] || "webm").split(";")[0]; path = `${code}/${id}/${Date.now()}.${ext}`;
-      const { error } = await sb.storage.from("homework").upload(path, blob); if (error) throw error; }
-    const { error } = await sb.rpc("submit_homework", { p_code: code, p_lesson: id, p_kind: kind, p_text: text, p_audio: path }); if (error) throw error;
+      const { error } = await sb.storage.from("i65-homework").upload(path, blob); if (error) throw error; }
+    const { error } = await sb.rpc("i65_submit_homework", { p_code: code, p_lesson: id, p_kind: kind, p_text: text, p_audio: path }); if (error) throw error;
   }
 };
 
@@ -831,18 +831,18 @@ function lessonView(l) {
 
 /* ================== LỚP HỌC (GIÁO VIÊN) ================== */
 const TA = {
-  async cohorts() { if (DEMO) return ls.get("ielts65_cohorts", []); const { data } = await sb.from("cohorts").select("*").order("created_at", { ascending: false }); return data || []; },
+  async cohorts() { if (DEMO) return ls.get("ielts65_cohorts", []); const { data } = await sb.from("i65_cohorts").select("*").order("created_at", { ascending: false }); return data || []; },
   async saveCohort(c) {
     if (DEMO) { const all = ls.get("ielts65_cohorts", []); const i = all.findIndex(x => x.id === c.id); if (i >= 0) all[i] = Object.assign(all[i], c); else all.unshift(Object.assign({ id: "c" + Date.now(), created_at: new Date().toISOString() }, c)); ls.set("ielts65_cohorts", all); return; }
-    const { error } = c.id ? await sb.from("cohorts").update(c).eq("id", c.id) : await sb.from("cohorts").insert(c); if (error) throw error;
+    const { error } = c.id ? await sb.from("i65_cohorts").update(c).eq("id", c.id) : await sb.from("i65_cohorts").insert(c); if (error) throw error;
   },
-  async enrolls() { if (DEMO) return ls.get("ielts65_enroll", []); const { data } = await sb.from("enrollments").select("*").order("created_at"); return data || []; },
-  async addEnrolls(rows) { if (DEMO) { ls.set("ielts65_enroll", ls.get("ielts65_enroll", []).concat(rows.map(r => Object.assign({ created_at: new Date().toISOString(), active: true }, r)))); return; } const { error } = await sb.from("enrollments").insert(rows); if (error) throw error; },
-  async setActive(code, active) { if (DEMO) { const all = ls.get("ielts65_enroll", []); const e = all.find(x => x.code === code); if (e) e.active = active; ls.set("ielts65_enroll", all); return; } await sb.from("enrollments").update({ active }).eq("code", code); },
-  async progress() { if (DEMO) { const o = ls.get("ielts65_progress", {}); return Object.entries(o).flatMap(([code, m]) => Object.values(m).map(p => Object.assign({ code }, p))); } const { data } = await sb.from("lesson_progress").select("*"); return data || []; },
-  async subs() { if (DEMO) return ls.get("ielts65_subs", []); const { data } = await sb.from("submissions").select("*").order("created_at", { ascending: false }).limit(300); return data || []; },
-  async grade(id, score, feedback) { if (DEMO) { const all = ls.get("ielts65_subs", []); const s = all.find(x => x.id === id); if (s) Object.assign(s, { score, feedback, graded_at: new Date().toISOString() }); ls.set("ielts65_subs", all); return; } const { error } = await sb.from("submissions").update({ score, feedback, graded_at: new Date().toISOString() }).eq("id", id); if (error) throw error; },
-  async audio(s) { if (DEMO || !s.audio_path) return s.audio || null; const { data } = await sb.storage.from("homework").createSignedUrl(s.audio_path, 3600); return data ? data.signedUrl : null; }
+  async enrolls() { if (DEMO) return ls.get("ielts65_enroll", []); const { data } = await sb.from("i65_enrollments").select("*").order("created_at"); return data || []; },
+  async addEnrolls(rows) { if (DEMO) { ls.set("ielts65_enroll", ls.get("ielts65_enroll", []).concat(rows.map(r => Object.assign({ created_at: new Date().toISOString(), active: true }, r)))); return; } const { error } = await sb.from("i65_enrollments").insert(rows); if (error) throw error; },
+  async setActive(code, active) { if (DEMO) { const all = ls.get("ielts65_enroll", []); const e = all.find(x => x.code === code); if (e) e.active = active; ls.set("ielts65_enroll", all); return; } await sb.from("i65_enrollments").update({ active }).eq("code", code); },
+  async progress() { if (DEMO) { const o = ls.get("ielts65_progress", {}); return Object.entries(o).flatMap(([code, m]) => Object.values(m).map(p => Object.assign({ code }, p))); } const { data } = await sb.from("i65_lesson_progress").select("*"); return data || []; },
+  async subs() { if (DEMO) return ls.get("ielts65_subs", []); const { data } = await sb.from("i65_submissions").select("*").order("created_at", { ascending: false }).limit(300); return data || []; },
+  async grade(id, score, feedback) { if (DEMO) { const all = ls.get("ielts65_subs", []); const s = all.find(x => x.id === id); if (s) Object.assign(s, { score, feedback, graded_at: new Date().toISOString() }); ls.set("ielts65_subs", all); return; } const { error } = await sb.from("i65_submissions").update({ score, feedback, graded_at: new Date().toISOString() }).eq("id", id); if (error) throw error; },
+  async audio(s) { if (DEMO || !s.audio_path) return s.audio || null; const { data } = await sb.storage.from("i65-homework").createSignedUrl(s.audio_path, 3600); return data ? data.signedUrl : null; }
 };
 const genHv = () => genCode().replace("IE-", "HV-");
 async function classTab() {
