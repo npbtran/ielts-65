@@ -578,7 +578,9 @@ function result() {
   <h2 style="margin-top:32px">Điểm mạnh – điểm yếu theo dạng câu hỏi</h2>
   ${["L", "R", "V", "G"].map(k => `<details ${k === "L" ? "open" : ""}><summary>${esc(SECTIONS[k].name)}</summary><table><tbody>${tagRows(r[k])}</tbody></table></details>`).join("")}
   <p class="small">Thanh màu cam: dạng bài đúng dưới 60%, cần ưu tiên trong lộ trình. Band Listening/Reading quy đổi từ bài rút gọn nên chỉ mang tính tham khảo.</p>
-  <div class="row"><a class="btn" href="#lotrinh">Xem lộ trình</a></div></div>`;
+  <div class="row"><a class="btn" href="#lotrinh">Xem lộ trình</a><button class="btn ghost" id="again">Làm bài test mới (nhập mã mới)</button></div>
+  <p class="small">Muốn làm lại, hãy xin giáo viên một mã mới. Kết quả lần này vẫn được lưu ở trang giáo viên.</p></div>`;
+  $("#again").onclick = () => { S = blank(); save(); renderTest(); window.scrollTo(0, 0); };
 }
 
 /* ================== CHỐNG GIAN LẬN ================== */
