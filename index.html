@@ -262,12 +262,12 @@ footer{border-top:1px solid var(--line)}
 <footer class="band"><div class="wrap small">Bài test đầu vào miễn phí. Kết quả Listening, Reading, Vocabulary, Grammar là ước tính từ bài rút gọn; Writing và Speaking do giáo viên chấm. Nội dung đề là đề luyện tập tự soạn, không phải đề thi chính thức.</div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js" onerror="void 0"></script>
-<script src="lessons.js"></script>
-<script src="lessons-topics.js"></script>
-<script src="test-data.js"></script>
-<script src="practice.js"></script>
-<script src="practice-ui.js"></script>
+<script src="config.js?v=20261201" onerror="void 0"></script>
+<script src="lessons.js?v=20261201"></script>
+<script src="lessons-topics.js?v=20261201"></script>
+<script src="test-data.js?v=20261201"></script>
+<script src="practice.js?v=20261201"></script>
+<script src="practice-ui.js?v=20261201"></script>
 <script>
 {
 /* ================== CẤU HÌNH ==================
@@ -646,7 +646,8 @@ const genCode = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s = "IE
 let tab = "class";
 async function renderTeacher() {
   if (LOCKED) { T.innerHTML = lockedHtml(); return; }
-  if (!DEMO) { const { data } = await sb.auth.getSession(); if (!data.session) return login(); }
+  if (!DEMO) { const { data } = await sb.auth.getSession(); if (!data.session) return login();
+    const { data: isT } = await sb.rpc("i65_is_teacher"); if (isT !== true) return login("Tài khoản này không có quyền giáo viên. Vui lòng đăng nhập bằng tài khoản giáo viên."); }
   T.innerHTML = `<h1>Trang giáo viên</h1>${DEMO ? `<div class="msg">Chế độ thử: mã và bài làm chỉ lưu trên trình duyệt này. Kết nối Supabase để dùng thật (xem README).</div>` : `<p class="small"><a href="#teacher" id="out">Đăng xuất</a></p>`}
   <div class="row">${[["class", "Lớp học & mã lớp"], ["hw", "Chấm bài tập"], ["plan", "Giáo án"], ["codes", "Mã test đầu vào"], ["res", "Chấm test đầu vào"]].map(([k, n]) => `<button class="btn ${tab === k ? "" : "ghost"}" data-tab="${k}">${n}</button>`).join("")}</div><div id="tbody" style="margin-top:20px"></div>`;
   T.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; renderTeacher(); });
